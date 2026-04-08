@@ -1,10 +1,10 @@
 # Simple-CTF-Try-Hack-Me-
 First CTF 
 
-Overview
+## Overview
 A walkthrough of a Linux-based CTF machine involving FTP enumeration, credential discovery, SSH access, and privilege escalation via a sudo misconfiguration.
 
-Enumeration
+## Enumeration
 Nmap
 Initial Nmap scan revealed three open ports:
 
@@ -15,12 +15,11 @@ Port 2222 — SSH
 A vulnerability scan using --script vuln identified a denial-of-service vulnerability on the HTTP server. This was noted but not useful for gaining access.
 Running a full service scan with -sV -sC.
 
-FTP — Anonymous Login
+## FTP — Anonymous Login
 vsftpd 3.0.3 has no known default credentials. It authenticates against system users, meaning any valid FTP login corresponds to a real user on the machine. However, anonymous login is a common misconfiguration worth checking immediately.
 nmap -p 21 --script ftp-anon <target>
 The scan confirmed anonymous login was enabled.
 
-Foothold
 FTP — File Discovery
 Logged in via anonymous FTP:
 Username: anonymous
@@ -35,7 +34,7 @@ The password secret was found quickly.
 Logged in via SSH:
 bashssh mitch@<target> -p 2222
 
-Privilege Escalation
+## Privilege Escalation
 Sudo Enumeration
 After gaining access as mitch, checked sudo permissions:
 sudo -l
@@ -46,10 +45,10 @@ bashsudo vim -c ':!/bin/bash'
 The -c flag tells vim to execute a command immediately on startup. The command :!/bin/bash shells out to bash. Since vim is running as root, the resulting shell is a root shell.
 Root access confirmed.
 
-Vulnerability Summary
+## Vulnerability Summary
 VulnerabilityDetailAnonymous FTP enabledAllowed unauthenticated access to the filesystem Sensitive file exposed via FTPUsername leaked in a plaintext noteWeak passwordCracked using a small common password listPassword reuseSame credentials used across FTP and SSHSudo misconfigurationvim granted sudo access, enabling shell escape to root
 
-Lessons and Mitigations
+## Lessons and Mitigations
 Anonymous FTP
 Disable anonymous FTP unless explicitly required. In vsftpd, set:
 anonymous_enable=NO
@@ -61,8 +60,7 @@ The correct approach for allowing a user to edit files as root is to use sudoedi
 mitch ALL=(root) sudoedit /specific/file.txt
 Any binary that appears in a user's sudo permissions should be checked against GTFOBins, which documents known shell escape and privilege escalation techniques for common Unix binaries.
 
-Tools Used
-
+## Tools Used
 Nmap
 Hydra
 Standard FTP client
